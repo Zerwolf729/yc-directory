@@ -1,5 +1,7 @@
 import SearchForm from "@/components/SearchForm";
-import StartupCard from "@/components/StartupCard";
+import StartupCard, { StartupCardType } from "@/components/StartupCard";
+import { client } from "@/sanity/lib/client";
+import { STARTUPS_QUERIES } from "@/sanity/lib/queries";
 
 export default async function Home({
   searchParams,
@@ -8,19 +10,7 @@ export default async function Home({
 }) {
   const query = (await searchParams).query;
 
-  const posts = [
-    {
-      _createdAt: new Date(),
-      views: 55,
-      author: { _id: 1, name: 'Sam' },
-      _id: 1,
-      description: "This is a description",
-      image:
-        "https://static.vecteezy.com/system/resources/previews/070/157/240/non_2x/futuristic-robot-in-city-modern-technology-innovation-futuristic-digital-art-background-use-free-photo.jpg",
-      category: "Robot",
-      title: "We Robots",
-    },
-  ];
+  const posts = await client.fetch(STARTUPS_QUERIES);
 
   return (
     <>
