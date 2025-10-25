@@ -10,15 +10,22 @@ import { formSchema } from "@/lib/validation";
 import { z } from "zod";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
+import { createPitch } from "@/lib/actions";
+
+export type FormState = {
+  error?: string;
+  status: "INITIAL" | "SUCCESS" | "ERROR";
+};
 
 const StartupForm = () => {
   const [errors, setErrors] = useState<Record<string, string>>({});
-
   const [pitch, setPitch] = useState("");
-
   const router = useRouter();
 
-  const handleFormSubmit = async (prevState: any, formData: FormData) => {
+  const handleFormSubmit = async (
+    prevState: FormState,
+    formData: FormData
+  ): Promise<FormState> => {
     try {
       const formValues = {
         title: formData.get("title") as string,
@@ -30,33 +37,25 @@ const StartupForm = () => {
 
       await formSchema.parseAsync(formValues);
 
-      console.log(formValues);
-
-      //const result = await createIdea(prevState, formData, pitch);
-
-      //console.log(result)
-      /*
-      if (result.status == "SUCCESS") {
+      const result = await createPitch(prevState, formData, pitch);
+      if (result.status === "SUCCESS") {
         toast.success("Your startup pitch has been created successfully");
-
-        router.push(`/startup/${result.id}`);
+        router.push(`/startup/${result._id}`);
+        return { status: "SUCCESS" };
       }
-      
-      return result;
-      */
+
+      toast.success("Your startup pitch has been validated successfully!");
+      return { status: "SUCCESS" };
     } catch (error) {
       if (error instanceof z.ZodError) {
         const fieldErrors = error.flatten().fieldErrors;
-
         setErrors(fieldErrors as unknown as Record<string, string>);
-
         toast.error("Please check your input and try again");
 
         return { ...prevState, error: "Validation failed", status: "ERROR" };
       }
 
       toast.error("An unexpected error has occurred");
-
       return {
         ...prevState,
         error: "An unexpected error has occurred",
@@ -65,10 +64,10 @@ const StartupForm = () => {
     }
   };
 
-  const [state, formAction, isPending] = useActionState(handleFormSubmit, {
-    error: "",
-    status: "INITIAL",
-  });
+  const [state, formAction, isPending] = useActionState<FormState, FormData>(
+    handleFormSubmit,
+    { error: "", status: "INITIAL" }
+  );
 
   return (
     <form action={formAction} className="startup-form">
@@ -76,7 +75,6 @@ const StartupForm = () => {
         <label htmlFor="title" className="startup-form_label">
           Title
         </label>
-
         <Input
           id="title"
           name="title"
@@ -84,7 +82,6 @@ const StartupForm = () => {
           required
           placeholder="Startup Title"
         />
-
         {errors.title && <p className="startup-form_error">{errors.title}</p>}
       </div>
 
@@ -92,7 +89,6 @@ const StartupForm = () => {
         <label htmlFor="description" className="startup-form_label">
           Description
         </label>
-
         <Textarea
           id="description"
           name="description"
@@ -100,7 +96,6 @@ const StartupForm = () => {
           required
           placeholder="Startup Description"
         />
-
         {errors.description && (
           <p className="startup-form_error">{errors.description}</p>
         )}
@@ -110,15 +105,13 @@ const StartupForm = () => {
         <label htmlFor="category" className="startup-form_label">
           Category
         </label>
-
         <Input
           id="category"
           name="category"
           className="startup-form_input"
           required
-          placeholder="Startup Category ( Tech, Health, Education ...)"
+          placeholder="Startup Category (Tech, Health, Education...)"
         />
-
         {errors.category && (
           <p className="startup-form_error">{errors.category}</p>
         )}
@@ -128,7 +121,6 @@ const StartupForm = () => {
         <label htmlFor="link" className="startup-form_label">
           Image URL
         </label>
-
         <Input
           id="link"
           name="link"
@@ -136,7 +128,6 @@ const StartupForm = () => {
           required
           placeholder="Startup Image URL"
         />
-
         {errors.link && <p className="startup-form_error">{errors.link}</p>}
       </div>
 
@@ -147,9 +138,7 @@ const StartupForm = () => {
 
         <MDEditor
           value={pitch}
-          onChange={(value) => {
-            setPitch(value as string);
-          }}
+          onChange={(value) => setPitch(value as string)}
           id="pitch"
           preview="edit"
           height={300}
