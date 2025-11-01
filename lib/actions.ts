@@ -42,6 +42,10 @@ export const createPitch = async (
       pitch,
     };
 
+    console.log("🧑‍💻 SESSION:", session);
+    console.log("🆔 Using author ID:", session?.user?.id);
+    console.log("🚀 Startup data to be saved:", startup);
+
     const result = await writeClient.create({
       _type: "startup",
       ...startup,

@@ -15,6 +15,7 @@ import { createPitch } from "@/lib/actions";
 export type FormState = {
   error?: string;
   status: "INITIAL" | "SUCCESS" | "ERROR";
+  _id?: string;
 };
 
 const StartupForm = () => {

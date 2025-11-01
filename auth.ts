@@ -27,6 +27,8 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           image,
           bio: bio || "",
         });
+
+        return true;
       }
 
       return true;
